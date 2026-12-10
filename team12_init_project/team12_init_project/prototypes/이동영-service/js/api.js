@@ -9,7 +9,15 @@
 
   // ─── Supabase 모드 ───────────────────────────────
   function createSupabaseApi() {
-    const client = window.supabase.createClient(cfg.SUPABASE_URL, cfg.SUPABASE_ANON_KEY);
+    // 크롬 익스텐션(extension/) 안에서는 로그인 정보를 chrome.storage 에 둔다.
+    // 팝업·전체 관리 화면·백그라운드(알림 숫자)가 같은 로그인을 함께 쓴다. 웹에서는 기본값(localStorage) 그대로.
+    const ext = typeof chrome !== 'undefined' && chrome.storage && chrome.storage.local;
+    const storage = ext ? {
+      getItem: async (k) => { const v = (await chrome.storage.local.get(k))[k]; return v === undefined ? null : v; },
+      setItem: (k, v) => chrome.storage.local.set({ [k]: v }),
+      removeItem: (k) => chrome.storage.local.remove(k),
+    } : undefined;
+    const client = window.supabase.createClient(cfg.SUPABASE_URL, cfg.SUPABASE_ANON_KEY, storage ? { auth: { storage } } : undefined);
     async function rpc(name, params) {
       const { data, error } = await client.rpc(name, params);
       if (error) throw error;

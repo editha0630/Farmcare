@@ -2,6 +2,8 @@
 CLAUDE.md
 README.md
 supabase
+# 크롬 익스텐션은 웹사이트와 따로 설치한다
+extension
 # Vercel 연결 정보·토큰
 .vercel
 .env*

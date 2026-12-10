@@ -5,7 +5,13 @@
 ## 무엇인가
 - 고객 화면 `index.html`(체험 찾기·예약·조회)과 운영자 화면 `admin.html`(예약 승인·현장 명단·상품/회차·운영 기록·AI 운영지원)을 **둘 다 웹 페이지**로 제공한다.
 - 두 화면은 같은 저장소를 쓴다. `js/config.js`에 Supabase 주소·키가 있으면 Supabase, 없으면 브라우저 저장소(데모 모드).
-- 크롬 익스텐션 포장은 **지금 범위 밖**이다. 요청이 있을 때 별도 브랜치에서 검증한다.
+- 농장 호스트용 **크롬 익스텐션**은 `extension/` 폴더에 있다 (웹 화면은 그대로 두고 따로 만든 것).
+  - 팝업(`popup.html/js/css`): 처리할 예약(승인 대기·취소 요청) 확정·취소, 다가오는 체험 명단, 당일 참석·불참 체크, 농장 고르기.
+  - `background.js`: 1분마다 처리할 예약 수를 툴바 아이콘 숫자로 보여 준다.
+  - `extension/app/` 은 `extension/sync.ps1` 이 원본(`admin.html`, `css/`, `js/`, `vendor/`)에서 복사한 것이다. **app/ 안은 직접 고치지 않는다.** 원본을 고친 뒤 `sync.ps1` 을 실행해 같이 커밋한다.
+  - 상태 전환은 운영자 화면(`admin.js`의 ACTIONS)과 같게 유지한다. 바꾸면 `popup.js` 의 ACTIONS 도 바꾼다.
+  - 익스텐션 규칙(Manifest V3): 외부 코드·CDN 금지, HTML 안 스크립트 금지, 팝업에서 `prompt`/`confirm` 금지. `host_permissions` 는 이 서비스의 Supabase 주소 하나만.
+  - Supabase 주소를 바꾸면 `manifest.json` 의 `host_permissions` 도 바꾼다.
 
 ## 기술 규칙
 - 빌드 도구 없이 HTML·CSS·JS 파일만 쓴다. npm 패키지·프레임워크를 새로 들이지 않는다.

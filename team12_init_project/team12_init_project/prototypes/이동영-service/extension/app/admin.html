@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>FarmCare 운영자</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body class="admin">
+  <div id="demo-banner" class="demo-banner" hidden>데모 모드: 데이터가 이 브라우저에만 저장됩니다.
+    <button type="button" id="reset-demo">표본 데이터로 초기화</button></div>
+  <header class="topbar">
+    <a class="brand" href="admin.html">FarmCare 운영</a>
+    <nav>
+      <a id="customer-link" href="index.html" target="_blank" rel="noopener">고객 화면 열기</a>
+      <span id="user-email" class="muted small"></span>
+      <button id="logout-btn" type="button" class="btn-ghost btn-sm" hidden>로그아웃</button>
+    </nav>
+  </header>
+
+  <main class="page">
+    <section id="login" class="card" style="max-width:420px;margin:40px auto" hidden>
+      <h1>운영자 로그인</h1>
+      <form id="login-form" novalidate>
+        <label class="field"><span>이메일</span><input id="email" type="email" autocomplete="username"></label>
+        <label class="field"><span>비밀번호</span><input id="password" type="password" autocomplete="current-password"></label>
+        <p id="login-error" class="notice notice-error" role="alert" hidden></p>
+        <p id="demo-login-hint" class="hint" hidden></p>
+        <button type="submit" class="btn-primary">로그인</button>
+      </form>
+    </section>
+
+    <section id="app" hidden>
+      <div class="tabs" role="tablist">
+        <button role="tab" data-tab="dash" aria-selected="true">대시보드</button>
+        <button role="tab" data-tab="bookings">예약 관리<span id="cnt-bookings" class="count" hidden></span></button>
+        <button role="tab" data-tab="field">현장 명단</button>
+        <button role="tab" data-tab="catalog">농장·상품·일정</button>
+        <button role="tab" data-tab="reports">운영 기록</button>
+        <button role="tab" data-tab="ai">AI 운영지원<span id="cnt-ai" class="count" hidden></span></button>
+      </div>
+      <p id="app-error" class="notice notice-error" role="alert" hidden></p>
+
+      <div id="tab-dash" class="tab"></div>
+      <div id="tab-bookings" class="tab" hidden></div>
+      <div id="tab-field" class="tab" hidden></div>
+      <div id="tab-catalog" class="tab" hidden></div>
+      <div id="tab-reports" class="tab" hidden></div>
+      <div id="tab-ai" class="tab" hidden></div>
+    </section>
+  </main>
+
+  <div id="toast" class="toast" role="status" hidden></div>
+
+  <script src="vendor/supabase.js"></script>
+  <script src="js/config.js"></script>
+  <script src="js/common.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/ai.js"></script>
+  <script src="js/admin.js"></script>
+</body>
+</html>

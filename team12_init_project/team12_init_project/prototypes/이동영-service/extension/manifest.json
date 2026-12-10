@@ -1,0 +1,16 @@
+{
+  "manifest_version": 3,
+  "name": "FarmCare 호스트",
+  "short_name": "FarmCare",
+  "version": "0.1.0",
+  "description": "체험농장 호스트가 들어온 예약을 확인하고 확정·취소·참석 체크를 하는 도구",
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "FarmCare 호스트",
+    "default_icon": { "16": "icons/icon16.png", "32": "icons/icon32.png", "48": "icons/icon48.png" }
+  },
+  "icons": { "16": "icons/icon16.png", "32": "icons/icon32.png", "48": "icons/icon48.png", "128": "icons/icon128.png" },
+  "background": { "service_worker": "background.js" },
+  "permissions": ["storage", "alarms"],
+  "host_permissions": ["https://rfxkeqxrnxieughhdeqc.supabase.co/*"]
+}

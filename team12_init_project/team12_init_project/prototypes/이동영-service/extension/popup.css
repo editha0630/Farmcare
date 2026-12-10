@@ -1,0 +1,31 @@
+/* 크롬 익스텐션 팝업 (폭 400px). 색·버튼·배지는 app/css/style.css 를 그대로 쓴다. */
+body.popup { width: 400px; min-height: 300px; max-height: 590px; font-size: 14px; overflow-y: auto; }
+.pop-head { display: flex; justify-content: space-between; align-items: center; padding: 10px 14px; background: var(--card); border-bottom: 1px solid var(--line); position: sticky; top: 0; z-index: 3; }
+.pop-head .brand { font-size: 16px; }
+.pop-body { padding: 12px 14px; }
+.pop-body h2 { font-size: 17px; }
+.pop-bar { padding: 10px 14px 0; }
+.pop-bar select { font-size: 14px; padding: 7px 10px; }
+.pop-tabs { margin: 6px 14px 0; }
+.pop-tabs button { padding: 8px 10px; font-size: 14px; }
+.pop-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 14px; border-top: 1px solid var(--line); background: var(--card); position: sticky; bottom: 0; }
+.pop-foot #me { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: center; }
+.popup input[type=email], .popup input[type=password], .popup input[type=text] { font-size: 14px; padding: 8px 10px; }
+.popup .btn-primary { font-size: 15px; padding: 10px; }
+
+.bk { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; margin-bottom: 10px; }
+.bk .who { font-size: 15px; }
+.bk .line { font-size: 13px; margin-top: 2px; }
+.bk .acts { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
+.bk .reason { background: var(--warn-soft); color: var(--warn); border-radius: 8px; padding: 4px 8px; margin-top: 6px; font-size: 13px; }
+.bk .cancel-box { margin-top: 8px; display: flex; gap: 6px; }
+.bk .cancel-box input { flex: 1; }
+
+.sess { background: var(--card); border: 1px solid var(--line); border-radius: 12px; margin-bottom: 10px; overflow: hidden; }
+.sess-head { padding: 8px 12px; background: var(--accent-soft); display: flex; justify-content: space-between; gap: 8px; align-items: baseline; }
+.sess-head b { font-size: 14px; }
+.sess-head.today { background: var(--green-soft); }
+.sess-row { padding: 8px 12px; border-top: 1px solid var(--line); }
+.sess-row .acts { display: flex; gap: 6px; margin-top: 6px; }
+.empty { text-align: center; padding: 24px 8px; }
+.popup .toast { bottom: 60px; }
