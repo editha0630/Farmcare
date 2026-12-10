@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>FarmCare 농장 체험</title>
+  <meta name="description" content="일손이 필요한 농가의 실제 수확을 가족과 함께 체험하세요.">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div id="demo-banner" class="demo-banner" hidden>데모 모드: 예약이 이 브라우저에만 저장됩니다.</div>
+  <header class="topbar">
+    <a class="brand" href="#/">FarmCare</a>
+    <nav>
+      <a href="#/" data-nav="home">홈</a>
+      <a href="#/list" data-nav="list">체험 찾기</a>
+      <a href="#/my" data-nav="my">예약 조회</a>
+    </nav>
+  </header>
+
+  <main class="page">
+    <!-- 홈: 서비스 소개 + 지금 예약할 수 있는 체험 -->
+    <section id="view-home">
+      <div class="home-hero">
+        <img src="images/hero-strawberry-greenhouse.jpg" alt="비닐하우스에서 딸기를 따는 사람들 (예시 사진)">
+        <div class="home-hero-text">
+          <p class="eyebrow">가족 농장 체험 예약</p>
+          <h1>농가의 진짜 수확을<br>가족과 함께</h1>
+          <p>일손이 부족한 농가에서 가족이 함께 수확하고, 수확한 농산물을 가져가요.</p>
+          <div class="home-cta">
+            <a class="btn-primary btn-link" href="#/list">체험 찾기</a>
+            <a class="btn-secondary btn-link" href="#/my">예약 조회</a>
+          </div>
+        </div>
+      </div>
+
+      <a class="card rec-cta" href="#/rec">
+        <div>
+          <h2>어떤 체험이 맞을지 모르겠다면</h2>
+          <p class="muted small">아이 나이와 관심사를 알려주시면 지금 예약할 수 있는 체험 중에서 골라 드려요.</p>
+        </div>
+        <span class="go" aria-hidden="true">→</span>
+      </a>
+
+      <div class="spread section-head"><h2>지금 예약할 수 있는 체험</h2><a class="btn-ghost btn-sm" href="#/list">전체 보기 →</a></div>
+      <div id="home-featured"></div>
+
+      <h2 class="section-head">이렇게 진행돼요</h2>
+      <ol class="steps card">
+        <li><b>체험 고르기</b><span>날짜·회차와 인원을 골라요</span></li>
+        <li><b>예약 신청</b><span>6자리 예약번호를 받아요</span></li>
+        <li><b>확정 문자</b><span>농장이 확인하면 확정 문자와 결제 안내를 보내드려요</span></li>
+        <li><b>농장 방문</b><span>방문 전 안내는 예약 조회에서 볼 수 있어요</span></li>
+      </ol>
+
+      <h2 class="section-head">FarmCare 체험은 이래요</h2>
+      <div class="values">
+        <div class="value"><b>진짜 농가에서</b><span>일손이 모자란 농가의 실제 수확을 함께해요.</span></div>
+        <div class="value"><b>수확물은 가져가요</b><span>체험마다 가져가는 양이 정해져 있어요.</span></div>
+        <div class="value"><b>24개월 미만 무료</b><span>아기는 무료이고 정원에서도 빠져요.</span></div>
+        <div class="value"><b>날씨가 나쁘면</b><span>먼저 연기를 안내하고, 어려우면 전액 환불해요.</span></div>
+      </div>
+
+      <footer class="site-foot">FarmCare · 문의 <span id="foot-phone"></span> · <a href="credits.html">사진 출처</a><br>화면의 사진은 예시 사진입니다.</footer>
+    </section>
+
+    <!-- 체험 찾기: AI 추천 + 체험 목록 -->
+    <section id="view-list" hidden>
+      <h1>체험 찾기</h1>
+      <p class="muted">지금 예약할 수 있는 체험만 보여드려요.</p>
+
+      <form id="rec-form" class="card" novalidate>
+        <h2>나에게 맞는 체험 찾기</h2>
+        <fieldset class="field">
+          <legend>언제 가실 건가요?</legend>
+          <div class="chips" id="rec-window">
+            <button type="button" class="chip" data-v="weekend">이번 주말</button>
+            <button type="button" class="chip" data-v="2w" aria-pressed="true">2주 안</button>
+            <button type="button" class="chip" data-v="month">한 달 안</button>
+            <button type="button" class="chip" data-v="any">상관없음</button>
+          </div>
+        </fieldset>
+        <div class="grid2">
+          <div class="field"><span>어른</span>
+            <div class="stepper" data-name="adults"><button type="button" aria-label="어른 빼기">−</button><output>2</output><button type="button" aria-label="어른 더하기">+</button></div></div>
+          <div class="field"><span>어린이 (24개월 이상)</span>
+            <div class="stepper" data-name="children"><button type="button" aria-label="어린이 빼기">−</button><output>1</output><button type="button" aria-label="어린이 더하기">+</button></div></div>
+        </div>
+        <label class="field"><span>아이 나이</span>
+          <input id="rec-ages" type="text" inputmode="numeric" placeholder="예: 5, 8 (24개월 미만은 1)">
+        </label>
+        <fieldset class="field">
+          <legend>관심 있는 것 (여러 개)</legend>
+          <div class="chips" id="rec-interests">
+            <button type="button" class="chip" data-v="수확">수확</button>
+            <button type="button" class="chip" data-v="스마트팜">스마트팜</button>
+            <button type="button" class="chip" data-v="농촌 이야기">농촌 이야기</button>
+            <button type="button" class="chip" data-v="일손 돕기">일손 돕기</button>
+            <button type="button" class="chip" data-v="요리">요리</button>
+            <button type="button" class="chip" data-v="자연">자연</button>
+          </div>
+        </fieldset>
+        <label class="field"><span>어른 1인 예산</span>
+          <select id="rec-budget">
+            <option value="0">상관없음</option>
+            <option value="15000">15,000원까지</option>
+            <option value="20000" selected>20,000원까지</option>
+            <option value="25000">25,000원까지</option>
+          </select>
+        </label>
+        <button type="submit" class="btn-primary">추천 받기</button>
+        <div id="rec-result" aria-live="polite"></div>
+      </form>
+
+      <h2>전체 체험</h2>
+      <p id="catalog-error" class="notice notice-error" role="alert" hidden></p>
+      <div id="catalog"></div>
+    </section>
+
+    <!-- 상품 상세 + 예약 -->
+    <section id="view-product" hidden>
+      <a href="#/list" class="btn-ghost">← 체험 목록</a>
+      <div id="product-detail"></div>
+
+      <form id="book-form" class="card" novalidate>
+        <h2>예약 신청</h2>
+        <fieldset class="field">
+          <legend>회차</legend>
+          <div id="session-list" class="sessions"></div>
+          <p id="session-empty" class="hint" hidden>지금 신청할 수 있는 회차가 없습니다.</p>
+        </fieldset>
+        <label class="field"><span>예약자 이름</span><input id="b-name" type="text" autocomplete="name" maxlength="30"></label>
+        <label class="field"><span>휴대폰 번호</span>
+          <input id="b-phone" type="tel" inputmode="numeric" autocomplete="tel" placeholder="010-1234-5678">
+          <p class="hint">확정 안내와 방문 전 안내를 문자로 보내드려요.</p></label>
+        <div class="grid3">
+          <div class="field"><span>어른</span>
+            <div class="stepper" data-name="adults"><button type="button" aria-label="어른 빼기">−</button><output>2</output><button type="button" aria-label="어른 더하기">+</button></div></div>
+          <div class="field"><span>어린이</span>
+            <div class="stepper" data-name="children"><button type="button" aria-label="어린이 빼기">−</button><output>1</output><button type="button" aria-label="어린이 더하기">+</button></div></div>
+          <div class="field"><span>24개월 미만</span>
+            <div class="stepper" data-name="infants"><button type="button" aria-label="영유아 빼기">−</button><output>0</output><button type="button" aria-label="영유아 더하기">+</button></div></div>
+        </div>
+        <p class="hint" id="b-amount"></p>
+        <label class="field"><span>아이 나이</span><input id="b-ages" type="text" placeholder="예: 5, 8" maxlength="60"></label>
+        <label class="field"><span>어떻게 알게 되셨나요?</span>
+          <select id="b-heard">
+            <option value="SNS">SNS</option><option value="맘카페·커뮤니티">맘카페·커뮤니티</option>
+            <option value="지인 소개">지인 소개</option><option value="검색">검색</option><option value="기타">기타</option>
+          </select></label>
+        <div class="field card" style="background:var(--bg)">
+          <h3>안전 수칙</h3>
+          <ul id="b-safety-list" class="small"></ul>
+          <label class="check"><input id="b-safety" type="checkbox"> 안전 수칙을 읽었고 동의합니다.</label>
+        </div>
+        <label class="check field"><input id="b-privacy" type="checkbox"> 예약 안내를 위해 이름·휴대폰 번호를 수집하는 데 동의합니다. (체험 후 3개월 뒤 파기)</label>
+        <p id="book-error" class="notice notice-error" role="alert" hidden></p>
+        <button id="book-btn" type="submit" class="btn-primary">예약 신청</button>
+        <p class="hint">신청 후 운영자가 확인하면 확정 문자를 보내드려요. 결제 안내도 확정 문자로 드립니다.</p>
+      </form>
+    </section>
+
+    <!-- 신청 완료 -->
+    <section id="view-done" hidden>
+      <div class="card">
+        <span class="badge badge-warn">승인 대기</span>
+        <h1 style="margin-top:8px">예약 신청이 접수되었어요</h1>
+        <p>운영자가 확인한 뒤 확정 문자를 보내드립니다. 예약번호로 언제든 상태를 볼 수 있어요.</p>
+        <div class="code-box" id="done-code"></div>
+        <dl class="facts" id="done-facts"></dl>
+        <p class="hint" style="margin-top:12px">예약번호를 캡처해 두세요. 조회할 때 휴대폰 번호와 함께 필요합니다.</p>
+        <div class="row" style="margin-top:12px">
+          <a class="btn-secondary" id="done-my" href="#/my">예약 조회로 가기</a>
+          <a class="btn-ghost" href="#/list">다른 체험 보기</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- 예약 조회 -->
+    <section id="view-my" hidden>
+      <form id="my-form" class="card" novalidate>
+        <h1>예약 조회</h1>
+        <label class="field"><span>휴대폰 번호</span><input id="m-phone" type="tel" inputmode="numeric" placeholder="010-1234-5678"></label>
+        <label class="field"><span>예약번호 (6자리)</span><input id="m-code" type="text" maxlength="6" autocapitalize="characters" style="text-transform:uppercase;letter-spacing:.1em"></label>
+        <p id="my-error" class="notice notice-error" role="alert" hidden></p>
+        <button type="submit" class="btn-primary">조회하기</button>
+      </form>
+      <div id="my-result"></div>
+    </section>
+  </main>
+
+  <div id="toast" class="toast" role="status" hidden></div>
+
+  <script src="vendor/supabase.js"></script>
+  <script src="js/config.js"></script>
+  <script src="js/common.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/ai.js"></script>
+  <script src="js/customer.js"></script>
+</body>
+</html>
