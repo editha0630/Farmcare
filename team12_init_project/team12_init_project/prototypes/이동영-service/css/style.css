@@ -161,6 +161,18 @@ input:focus, select:focus, textarea:focus, button:focus-visible { outline: 2px s
 .gallery.g2 .main, .gallery.g3 .main { grid-row: span 2; aspect-ratio: 4 / 3; }
 .gallery.g2 figure:not(.main) { grid-row: span 2; }
 .photo-note { margin: -8px 0 12px; text-align: right; font-size: 12px; }
+.card .photo-note { margin: 6px 0 0; }
+
+/* 상세: 농장과 호스트 */
+.host { display: flex; gap: 12px; align-items: flex-start; margin-bottom: 14px; }
+.avatar { width: 56px; height: 56px; border-radius: 50%; object-fit: cover; flex: none; }
+.avatar.initial { display: flex; align-items: center; justify-content: center; background: var(--green-soft); color: var(--green); font-weight: 800; font-size: 22px; }
+.host-intro { margin: 6px 0 0; font-size: 15px; }
+.facility { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.facility figure { position: relative; margin: 0; border-radius: 10px; overflow: hidden; aspect-ratio: 4 / 3; background: var(--line); }
+.facility img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.facility figcaption { position: absolute; left: 0; right: 0; bottom: 0; padding: 14px 8px 6px; font-size: 12px; font-weight: 600; color: #fff;
+  background: linear-gradient(transparent, rgba(0, 0, 0, .55)); }
 
 /* 상세: 프로그램 표 */
 table.program { font-size: 15px; border-radius: 10px; overflow: hidden; }

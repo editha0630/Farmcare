@@ -97,7 +97,7 @@
     function seed() {
       const now = new Date();
       const db = { farms: [], products: [], sessions: [], bookings: [], events: [], reports: [], suggestions: [], recLogs: [] };
-      const farm = (o) => { const f = { id: uid(), created_at: now.toISOString(), region: '', farm_type: '전통 농가', host_name: '', intro: '', facilities: '', safety_notes: '', address: '', lat: null, lng: null, active: true, ...o }; db.farms.push(f); return f; };
+      const farm = (o) => { const f = { id: uid(), created_at: now.toISOString(), region: '', farm_type: '전통 농가', host_name: '', intro: '', facilities: '', safety_notes: '', address: '', lat: null, lng: null, host_intro: '', host_photo: '', photos: [], active: true, ...o }; db.farms.push(f); return f; };
       const product = (o) => { const p = { id: uid(), created_at: now.toISOString(), kind: '수확체험', duration_min: 90, price_adult: 0, price_child: 0, infant_free_months: 24, min_child_age: 0, harvest_amount: '', interests: [], description: '', program: [], photos: [], status: 'draft', ...o }; db.products.push(p); return p; };
       // 사진은 위키미디어 공용의 예시 사진 (출처: credits.html). schema.sql 표본과 같다.
       const ph = (src, caption) => ({ src: `images/${src}.jpg`, caption });
@@ -105,14 +105,20 @@
 
       const fGam = farm({ name: '단감 파일럿 농가', region: '지역 확인 필요', host_name: '농가 부모님',
         intro: '고령 부모님이 지켜온 단감 과수원. 손이 모자라 다 따지 못하던 감을 가족과 함께 수확합니다.',
-        facilities: '주차 3대, 간이 화장실', safety_notes: '사다리 사용 금지, 장대는 성인만, 어린이는 보호자와 함께' });
+        facilities: '주차 3대, 간이 화장실', safety_notes: '사다리 사용 금지, 장대는 성인만, 어린이는 보호자와 함께',
+        host_intro: '오랫동안 단감 과수원을 지켜 온 부모님이 감 따는 법과 과수원 이야기를 들려 드려요.',
+        photos: [ph('farm-persimmon-orchard', '단감 과수원'), ph('farm-persimmon-garden', '감나무 밭')] });
       const fBerry = farm({ name: '보령 딸기 스마트팜', region: '충남 보령', farm_type: '스마트팜',
         intro: '온실에서 수경재배로 키운 딸기를 따고, 스마트팜 재배 방식을 둘러봅니다.',
         facilities: '온실 내부 통로, 주차장, 화장실', safety_notes: '온실 안 뛰지 않기, 재배 설비 만지지 않기',
-        address: '충청남도 보령시', lat: 36.3334, lng: 126.6127 });
+        address: '충청남도 보령시', lat: 36.3334, lng: 126.6127, host_name: '스마트팜 농부',
+        host_intro: '온실의 온도와 물을 데이터로 관리하는 농부가 스마트팜 재배 방식을 설명해 드려요.',
+        photos: [ph('farm-greenhouse-exterior', '온실 외관'), ph('berry-hanging', '온실 안 통로')] });
       const fTomato = farm({ name: '부여 방울토마토 스마트팜', region: '충남 부여', farm_type: '스마트팜', host_name: '청년 농부',
         intro: '귀농한 청년 농부가 운영하는 방울토마토 스마트팜.', facilities: '주차장, 화장실, 휴게 공간',
-        safety_notes: '온실 고온 주의, 수확 가위는 성인과 함께', address: '충청남도 부여군', lat: 36.2757, lng: 126.9097 });
+        safety_notes: '온실 고온 주의, 수확 가위는 성인과 함께', address: '충청남도 부여군', lat: 36.2757, lng: 126.9097,
+        host_intro: '귀농해 스마트팜을 시작한 청년 농부가 방울토마토 키우는 법과 귀농 이야기를 들려 드려요.',
+        photos: [ph('farm-greenhouse-aerial', '온실 단지 전경'), ph('tomato-greenhouse', '토마토 온실 내부')] });
       const fWeekend = farm({ name: '대전 주말농장', region: '대전', farm_type: '주말농장',
         intro: '도심 가까이에서 내 텃밭을 가꾸는 주말농장.', facilities: '주차장, 농기구 대여',
         address: '대전광역시 서구', lat: 36.3504, lng: 127.3845 });
@@ -190,10 +196,33 @@
       return db;
     }
 
+    // 예전 버전에서 만든 데모 데이터에 새 칸(위치·사진·호스트)이 없으면 표본 값으로 채운다. 예약·기록은 그대로 둔다.
+    function upgrade(db) {
+      const fresh = seed();
+      let changed = false;
+      db.farms.forEach((f) => {
+        const s = fresh.farms.find((x) => x.name === f.name);
+        ['address', 'lat', 'lng', 'host_intro', 'host_photo', 'photos'].forEach((k) => {
+          if (!(k in f)) { f[k] = s ? s[k] : (k === 'photos' ? [] : k === 'lat' || k === 'lng' ? null : ''); changed = true; }
+        });
+        if (s && !f.host_name && s.host_name) { f.host_name = s.host_name; changed = true; }
+      });
+      db.products.forEach((p) => {
+        if ('photos' in p) return;
+        const s = fresh.products.find((x) => x.title === p.title);
+        p.photos = s ? s.photos : [];
+        const sameSteps = s && (p.program || []).map((x) => x.title).join('|') === s.program.map((x) => x.title).join('|');
+        if (sameSteps) p.program = s.program;   // 단계가 표본 그대로면 한 줄 설명까지 받는다
+        changed = true;
+      });
+      return changed;
+    }
+
     function load() {
       if (memory) return memory;
       try { memory = JSON.parse(localStorage.getItem(KEY)); } catch (e) { memory = null; }
       if (!memory) { memory = seed(); save(); }
+      else if (upgrade(memory)) save();
       return memory;
     }
     function save() { try { localStorage.setItem(KEY, JSON.stringify(memory)); } catch (e) { /* 저장 불가 환경: 메모리에만 */ } }

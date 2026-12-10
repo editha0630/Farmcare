@@ -1,0 +1,7 @@
+# 웹사이트에는 화면 파일만 올린다. 작업 규칙·DB 설치 파일은 올리지 않는다.
+CLAUDE.md
+README.md
+supabase
+# Vercel 연결 정보·토큰
+.vercel
+.env*

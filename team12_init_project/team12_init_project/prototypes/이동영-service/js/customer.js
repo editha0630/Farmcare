@@ -66,8 +66,10 @@
     renderCatalog();
   }
 
-  const photosOf = (p) => (Array.isArray(p.photos) ? p.photos : [])
+  const photoList = (list) => (Array.isArray(list) ? list : [])
     .map((x) => ({ src: safeImage(x && x.src), caption: String((x && x.caption) || '') })).filter((x) => x.src);
+  const photosOf = (p) => photoList(p.photos);
+  const photoNote = () => el('p', { class: 'hint photo-note' }, ['예시 사진 · ', el('a', { href: 'credits.html', text: '사진 출처' })]);
 
   function productCard(p) {
     const open = p.status === 'open';
@@ -172,6 +174,32 @@
     ]);
   }
 
+  // 농장과 호스트: 호스트(사진 없으면 이름 첫 글자) + 시설 사진
+  function farmCard(f) {
+    const host = String(f.host_name || '').trim();
+    const intro = String(f.host_intro || '').trim();
+    const photos = photoList(f.photos).slice(0, 4);
+    if (!host && !intro && !photos.length) return null;
+    const hostPhoto = safeImage(f.host_photo);
+    return el('div', { class: 'card' }, [
+      el('h2', { text: '농장과 호스트' }),
+      host || intro ? el('div', { class: 'host' }, [
+        hostPhoto ? el('img', { class: 'avatar', src: hostPhoto, alt: `${host || '호스트'} 사진` })
+          : el('div', { class: 'avatar initial', 'aria-hidden': 'true', text: (host || f.name || '농').slice(0, 1) }),
+        el('div', {}, [
+          el('b', { text: host ? `호스트 · ${host}` : '호스트' }),
+          el('div', { class: 'small muted', text: f.name }),
+          intro ? el('p', { class: 'host-intro', text: intro }) : null,
+        ]),
+      ]) : null,
+      photos.length ? el('div', { class: 'facility' }, photos.map((x) => el('figure', {}, [
+        el('img', { src: x.src, alt: x.caption || '시설 사진', loading: 'lazy' }),
+        x.caption ? el('figcaption', { text: x.caption }) : null,
+      ]))) : null,
+      photos.length ? photoNote() : null,
+    ]);
+  }
+
   // 오시는 길: 좌표가 있으면 지도, 주소가 있으면 주소와 길찾기 버튼
   function placeCard(f) {
     const pl = place(f);
@@ -194,7 +222,7 @@
     current = p; selectedSession = null;
     const d = clear($('product-detail'));
     const g = gallery(p);
-    if (g) d.append(g, el('p', { class: 'hint photo-note' }, ['예시 사진 · ', el('a', { href: 'credits.html', text: '사진 출처' })]));
+    if (g) d.append(g, photoNote());
     d.append(el('div', { class: 'card' }, [
       el('div', { class: 'small muted', text: `${p.farm.name} · ${p.farm.region} · ${p.farm.farm_type}` }),
       el('h1', { style: 'margin-top:6px', text: p.title }),
@@ -211,6 +239,8 @@
     ]));
     const prog = programTable(p);
     if (prog) d.append(prog);
+    const farmBox = farmCard(p.farm || {});
+    if (farmBox) d.append(farmBox);
     const where = placeCard(p.farm);
     if (where) d.append(where);
 

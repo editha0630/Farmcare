@@ -5,10 +5,9 @@
 -- 바탕: prototypes/정상섭 의 P0 (정원 잠금, 같은 번호 제한, 운영자 RLS)를
 --       여러 농장·여러 상품·여러 회차로 넓히고, 예약 상태 기록과 AI 제안 승인을 더했다.
 --
--- 사람·AI 협업(HA/AH) 표시
---   H→A : 사람이 입력하면 AI가 처리한다 (고객 추천 입력 → AI 추천)
---   A→H : AI가 제안하면 사람이 승인한다 (AI 안내문·체크리스트 초안 → 운영자 승인)
---   기록 : recommendation_logs, ai_suggestions 에 남겨 나중에 협업 방식을 평가한다.
+-- AI 기능
+--   고객 맞춤 추천 : 고객이 조건을 입력하면 추천을 만든다 (recommendation_logs 에 기록)
+--   운영 지원 초안 : AI가 안내문·체크리스트 초안을 만들고 운영자가 승인한다 (ai_suggestions 에 기록)
 
 -- gen_random_uuid() 는 Postgres 13+ 기본 함수라 확장이 필요 없다.
 
@@ -73,6 +72,12 @@ alter table public.farms    add column if not exists lat double precision check 
 alter table public.farms    add column if not exists lng double precision check (lng between -180 and 180);
 alter table public.products add column if not exists photos jsonb not null default '[]'::jsonb
   check (jsonb_typeof(photos) = 'array');
+--   farms.host_intro/host_photo: 상세 화면 "농장과 호스트"의 호스트 소개·사진 (사진은 본인 동의를 받은 것만)
+--   farms.photos: 시설 사진 [{ "src": "images/farm-greenhouse-exterior.jpg", "caption": "온실 외관" }, ...]
+alter table public.farms    add column if not exists host_intro text not null default '';
+alter table public.farms    add column if not exists host_photo text not null default '';
+alter table public.farms    add column if not exists photos jsonb not null default '[]'::jsonb
+  check (jsonb_typeof(photos) = 'array');
 
 -- 회차. capacity 는 인원(어른+어린이) 기준, 24개월 미만은 세지 않는다.
 create table if not exists public.sessions (
@@ -135,7 +140,7 @@ create table if not exists public.session_reports (
   updated_by  text not null default ''
 );
 
--- AI 제안 (A→H: AI가 초안, 운영자가 승인)
+-- AI 제안 (AI가 초안, 운영자가 승인)
 create table if not exists public.ai_suggestions (
   id          uuid primary key default gen_random_uuid(),
   created_at  timestamptz not null default now(),
@@ -153,7 +158,7 @@ create table if not exists public.ai_suggestions (
 );
 create index if not exists ai_suggestions_product_idx on public.ai_suggestions (product_id, kind, status);
 
--- 고객 추천 기록 (H→A: 고객 입력 → AI 추천)
+-- 고객 추천 기록 (고객 입력 → AI 추천)
 create table if not exists public.recommendation_logs (
   id          bigint generated always as identity primary key,
   at          timestamptz not null default now(),
@@ -262,7 +267,9 @@ as $$
            p.harvest_amount, p.interests, p.description, p.program, p.photos, p.status,
            json_build_object('id', f.id, 'name', f.name, 'region', f.region, 'farm_type', f.farm_type,
                              'intro', f.intro, 'facilities', f.facilities, 'safety_notes', f.safety_notes,
-                             'address', f.address, 'lat', f.lat, 'lng', f.lng) as farm,
+                             'address', f.address, 'lat', f.lat, 'lng', f.lng,
+                             'host_name', f.host_name, 'host_intro', f.host_intro, 'host_photo', f.host_photo,
+                             'photos', f.photos) as farm,
            coalesce((
              select json_agg(json_build_object(
                       'id', s.id, 'starts_at', s.starts_at, 'capacity', s.capacity,
@@ -389,7 +396,7 @@ as $$
     'starts_at', s.starts_at, 'title', p.title, 'duration_min', p.duration_min,
     'farm', json_build_object('name', f.name, 'region', f.region, 'facilities', f.facilities,
                               'safety_notes', f.safety_notes),
-    -- 운영자가 승인한 방문 안내만 고객에게 보인다 (A→H)
+    -- 운영자가 승인한 방문 안내만 고객에게 보인다
     'notice', (select a.final_text from public.ai_suggestions a
                where a.product_id = p.id and a.kind = 'notice' and a.status = 'approved'
                order by a.decided_at desc limit 1)
@@ -598,6 +605,14 @@ begin
   update public.products set photos = '[{"src":"images/berry-greenhouse-field.jpg","caption":"하우스 딸기밭"},{"src":"images/berry-hanging.jpg","caption":"빨갛게 익은 딸기"},{"src":"images/berry-basket.jpg","caption":"수확한 딸기"}]' where id = p_berry;
   update public.products set photos = '[{"src":"images/tomato-vine.jpg","caption":"방울토마토"},{"src":"images/tomato-greenhouse.jpg","caption":"토마토 온실"},{"src":"images/tomato-bowl.jpg","caption":"수확한 방울토마토"}]' where id = p_tomato;
   update public.products set photos = '[{"src":"images/tomato-bowl.jpg","caption":"수확한 방울토마토 선별"},{"src":"images/tomato-plants.jpg","caption":"방울토마토"}]' where id = p_help;
+
+  -- 호스트·시설 표본. 호스트 사진은 비워 두고(이름 첫 글자로 표시), 실제 호스트 동의를 받은 사진으로 채운다.
+  update public.farms set host_intro = '오랫동안 단감 과수원을 지켜 온 부모님이 감 따는 법과 과수원 이야기를 들려 드려요.',
+    photos = '[{"src":"images/farm-persimmon-orchard.jpg","caption":"단감 과수원"},{"src":"images/farm-persimmon-garden.jpg","caption":"감나무 밭"}]' where id = f_gam;
+  update public.farms set host_name = '스마트팜 농부', host_intro = '온실의 온도와 물을 데이터로 관리하는 농부가 스마트팜 재배 방식을 설명해 드려요.',
+    photos = '[{"src":"images/farm-greenhouse-exterior.jpg","caption":"온실 외관"},{"src":"images/berry-hanging.jpg","caption":"온실 안 통로"}]' where id = f_berry;
+  update public.farms set host_intro = '귀농해 스마트팜을 시작한 청년 농부가 방울토마토 키우는 법과 귀농 이야기를 들려 드려요.',
+    photos = '[{"src":"images/farm-greenhouse-aerial.jpg","caption":"온실 단지 전경"},{"src":"images/tomato-greenhouse.jpg","caption":"토마토 온실 내부"}]' where id = f_tomato;
 
   -- 딸기·토마토: 12/19부터 매주 토·일 회차
   for d in select generate_series(date '2026-12-19', date '2027-01-31', interval '1 day')::date loop

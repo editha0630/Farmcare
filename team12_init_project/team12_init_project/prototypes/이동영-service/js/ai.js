@@ -2,10 +2,10 @@
 // 기본은 브라우저 안의 규칙 기반 엔진(rules-v1)이다. 예측을 과장하지 않고, 실제 등록된 상품·회차 데이터만 쓴다.
 // config.js 에 AI_ENDPOINT 를 넣으면 같은 입력으로 외부 AI 서버를 부르고, 실패하면 규칙 엔진으로 돌아온다.
 //
-// 사람·AI 협업 방식
-//   recommend()  H→A : 고객이 조건을 입력하면 AI가 추천과 이유를 만든다. 결정은 고객이 한다.
-//   draft()      A→H : AI가 프로그램·안내문·체크리스트 초안을 만들고, 운영자가 고치거나 승인한다.
-//                      승인 전에는 고객에게 보이지 않는다.
+// 두 가지 기능
+//   recommend()  고객 맞춤 추천: 고객이 조건을 입력하면 추천과 이유를 만든다. 결정은 고객이 한다.
+//   draft()      운영 지원 초안: 프로그램·안내문·체크리스트 초안을 만들고, 운영자가 고치거나 승인한다.
+//                승인 전에는 고객에게 보이지 않는다.
 (function () {
   const cfg = window.APP_CONFIG;
   const { fmt } = window.FC;
@@ -26,7 +26,7 @@
   const WINDOW_DAYS = { weekend: 9, '2w': 14, month: 31, any: 3650 };
   const monthOf = (iso) => Number(new Intl.DateTimeFormat('en-US', { timeZone: 'Asia/Seoul', month: 'numeric' }).format(new Date(iso)));
 
-  // ─── H→A 고객 맞춤 추천 ───────────────────────────
+  // ─── 고객 맞춤 추천 ───────────────────────────────
   async function recommend(catalog, input) {
     const party = (input.adults || 0) + (input.children || 0);
     const ages = (input.childAges || []).filter((n) => Number.isFinite(n));
@@ -83,7 +83,7 @@
     return { items, notes, engine };
   }
 
-  // ─── A→H 운영 지원 초안 ───────────────────────────
+  // ─── 운영 지원 초안 (운영자 승인 후 고객에게 보임) ───
   function programText(p) {
     const steps = (p.program && p.program.length) ? p.program : [
       { min: 10, title: '도착·안전교육' }, { min: Math.max(p.duration_min - 30, 20), title: `${p.crop} 체험` }, { min: 20, title: '포장·사진' },

@@ -293,14 +293,26 @@
     box.append(el('div', { class: 'split' }, [left, right]));
   }
 
+  // 사진 목록 입력: 한 줄에 "주소|설명"
+  const photosToText = (list) => (Array.isArray(list) ? list : []).map((x) => `${x.src}${x.caption ? `|${x.caption}` : ''}`).join('\n');
+  function parsePhotos(text) {
+    const photos = String(text || '').split('\n').map((l) => l.trim()).filter(Boolean)
+      .map((l) => { const [src, ...c] = l.split('|'); return { src: src.trim(), caption: c.join('|').trim() }; });
+    const bad = photos.find((x) => !safeImage(x.src));
+    return { photos, error: bad ? `사진 주소를 확인해 주세요: ${bad.src} (images/ 파일 또는 https 주소)` : '' };
+  }
+
   function farmEditor(f) {
     const form = el('form', { class: 'card' }, [
       el('h2', { text: f.id ? '농장 정보' : '새 농장' }),
       field('농장 이름', inp('name', f.name)),
       el('div', { class: 'grid2' }, [field('지역', inp('region', f.region)), field('유형', sel('farm_type', f.farm_type, ['스마트팜', '전통 농가', '주말농장']))]),
       field('호스트', inp('host_name', f.host_name), '예: 농가 부모님, 청년 농부'),
+      field('호스트 소개', ta('host_intro', f.host_intro, 2), '고객 화면 "농장과 호스트"에 보입니다'),
+      field('호스트 사진', inp('host_photo', f.host_photo, 'text', { placeholder: 'images/host-○○.jpg' }), '본인 동의를 받은 사진만 넣어 주세요. 비우면 이름 첫 글자로 보입니다'),
       field('소개', ta('intro', f.intro)),
       field('시설', inp('facilities', f.facilities), '주차·화장실 등'),
+      field('시설 사진', ta('photos', photosToText(f.photos), 3), '한 줄에 하나씩 "사진 주소|설명" (최대 4장). 예: images/farm-greenhouse-exterior.jpg|온실 외관'),
       field('안전 수칙', ta('safety_notes', f.safety_notes), '쉼표로 나누면 고객 화면에 항목으로 보입니다'),
       field('주소', inp('address', f.address, 'text', { placeholder: '예: 경기도 용인시 처인구 ○○로 123' }), '고객이 "네이버지도에서 보기"를 누르면 이 주소로 검색합니다'),
       el('div', { class: 'grid2' }, [
@@ -318,8 +330,13 @@
       const row = { ...(f.id ? { id: f.id } : {}), name: fd.get('name').trim(), region: fd.get('region').trim(), farm_type: fd.get('farm_type'),
         host_name: fd.get('host_name').trim(), intro: fd.get('intro').trim(), facilities: fd.get('facilities').trim(),
         safety_notes: fd.get('safety_notes').trim(), address: fd.get('address').trim(), lat: num('lat'), lng: num('lng'),
+        host_intro: fd.get('host_intro').trim(), host_photo: fd.get('host_photo').trim(),
         active: fd.get('active') === 'on' };
       if (!row.name) return toast('농장 이름을 적어 주세요.');
+      if (row.host_photo && !safeImage(row.host_photo)) return toast(`호스트 사진 주소를 확인해 주세요: ${row.host_photo} (images/ 파일 또는 https 주소)`);
+      const ph = parsePhotos(fd.get('photos'));
+      if (ph.error) return toast(ph.error);
+      row.photos = ph.photos;
       if ((row.lat === null) !== (row.lng === null)) return toast('위도와 경도를 둘 다 넣거나 둘 다 비워 주세요.');
       if (row.lat !== null && !(Math.abs(row.lat) <= 90 && Math.abs(row.lng) <= 180)) return toast('위도·경도 숫자를 확인해 주세요.');
       try { const saved = await api.saveFarm(row); ui.farmSel = saved.id; toast('저장했습니다.'); await reload(); } catch (err) { toast(errMsg(err)); }
@@ -329,7 +346,7 @@
 
   function productEditor(p) {
     const programText = (p.program || []).map((s) => `${s.min}|${s.title}${s.desc ? `|${s.desc}` : ''}`).join('\n');
-    const photosText = (Array.isArray(p.photos) ? p.photos : []).map((x) => `${x.src}${x.caption ? `|${x.caption}` : ''}`).join('\n');
+    const photosText = photosToText(p.photos);
     const form = el('form', { class: 'card' }, [
       el('h2', { text: p.id ? '체험 정보' : '새 체험' }),
       field('농장', sel('farm_id', p.farm_id, db.farms.map((f) => [f.id, f.name]))),
@@ -358,10 +375,8 @@
         const desc = d.join('|').trim();
         return desc ? { ...step, desc } : step;
       });
-      const photoLines = String(fd.get('photos') || '').split('\n').map((l) => l.trim()).filter(Boolean);
-      const photos = photoLines.map((l) => { const [src, ...c] = l.split('|'); return { src: src.trim(), caption: c.join('|').trim() }; });
-      const badPhoto = photos.find((x) => !safeImage(x.src));
-      if (badPhoto) return toast(`사진 주소를 확인해 주세요: ${badPhoto.src} (images/ 파일 또는 https 주소)`);
+      const { photos, error: photoError } = parsePhotos(fd.get('photos'));
+      if (photoError) return toast(photoError);
       const row = { ...(p.id ? { id: p.id } : {}), farm_id: fd.get('farm_id'), title: fd.get('title').trim(), crop: fd.get('crop').trim(),
         kind: fd.get('kind'), status: fd.get('status'), season_start: fd.get('season_start') || null, season_end: fd.get('season_end') || null,
         duration_min: Number(fd.get('duration_min')) || 90, price_adult: Number(fd.get('price_adult')) || 0, price_child: Number(fd.get('price_child')) || 0,
@@ -461,7 +476,7 @@
       el('tbody', {}, rows)])));
   }
 
-  // ─── AI 운영지원 (A→H) ───────────────────────────
+  // ─── AI 운영지원 (AI 초안 → 운영자 승인) ──────────
   const KIND = { program: '프로그램 제안', notice: '방문 전 안내문', checklist: '준비 체크리스트' };
 
   function checklistCtx(s) {
